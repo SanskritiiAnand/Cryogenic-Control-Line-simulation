@@ -123,11 +123,11 @@ $$P_{\mathrm{noise}} = S_{\mathrm{out}} B$$
 
 ### Signal-to-Noise Ratio and Qubit Thermal Metrics
 The output signal-to-noise ratio is evaluated using the final transmitted signal power and integrated noise power:
-[\mathrm{SNR}_{\mathrm{linear}} =\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\]
+mathrm{SNR}_{\mathrm{linear}} =\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}
 
 The corresponding SNR in decibels is calculated as:
 
-[\mathrm{SNR}_{\mathrm{dB}} =10\log_{10}(\mathrm{SNR}_{\mathrm{linear}})\]
+mathrm{SNR}_{\mathrm{dB}} =10\log_{10}(\mathrm{SNR}_{\mathrm{linear}})
 
 To connect thermal noise performance directly with quantum hardware considerations, the model estimates the thermal photon occupation number $n_{\mathrm{th}}$ at the mixing-chamber temperature:
 $$n_{\mathrm{th}} = \frac{1}{\exp(hf/k_B T) - 1}$$
