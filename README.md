@@ -59,7 +59,8 @@ $$P_{\mathrm{out}} = P_{\mathrm{in}} \prod_{i=1}^{N} \eta_i$$
 
 To interface between standard radio-frequency (RF) power metrics and absolute thermal dissipation calculations, input power specified in decibels-relative-to-one-milliwatt ($\text{dBm}$) is converted into absolute watts via:                                                         $$P_{\mathrm{in}}[\mathrm{W}] = 10^{\frac{P_{\mathrm{in}}[\mathrm{dBm}]}{10}} \times 10^{-3}$$
 
-To protect sensitive millikelvin stages from excessive thermal saturation—such as the strict $15\,\mu\text{W}$ cooling threshold at the $10\text{ mK}$ mixing chamber—the framework distributes total system attenuation across the four primary cryogenic anchor stages according to a non-uniform 40:20:20:20 allocation profile. By dumping $40\%$ of the total attenuation at the robust $4\text{ K}$ thermal anchor (possessiong a large $1.5\text{ W}$ cooling capacity), the system effectively strips high-temperature thermal noise while preventing runaway heating at lower stages.
+For parameter-sweep evaluations, the framework distributes the specified total attenuation across the four cryogenic stages using a non-uniform 40:20:20:20 allocation profile (4 K : 700 mK : 100 mK : 10 mK). This allocation places 40% of the total attenuation at the 4 K stage, with the remaining 60% distributed equally across the three lower-temperature stages.
+For standard and custom simulations, the default attenuation configuration is independently specified as 10 dB, 10 dB, 10 dB, and 20 dB across the respective stages, giving a total attenuation of 50 dB. Custom simulations allow these individual stage values to be modified.
 
 ### Conductive Heat Transfer
 Conductive heat transfer through a coaxial cable segment spanning between boundary temperatures $T_{\mathrm{hot}}$ and $T_{\mathrm{cold}}$ is modeled via Fourier's law of thermal conduction:
@@ -70,12 +71,12 @@ where, A: effective conductor cross-sectional area
        $T_{\mathrm{hot}}$: absolute temperature at upper segment boundary
        $T_{\mathrm{cold}}$: absolute temperature at lower segment boundary
 
-For material-based calculations, the thermal conductivity integral is evaluated numerically using high-precision trapezoidal integration across a refined discretization grid of 200 temperature points.
+For material-based calculations, the thermal conductivity integral is evaluated numerically using NumPy's trapezoidal integration across a refined discretization grid of 200 equally spaced temperature points.
 To support simplified preliminary estimations or fallback conditions when a temperature-dependent material fit is omitted, an alternative constant-average-conductivity model is also implemented:
 $$Q_{\mathrm{cond}} = k_{\mathrm{avg}} \frac{A}{L} (T_{\mathrm{hot}} - T_{\mathrm{cold}})$$
 
 ### RF Dissipation
-Microwave power dissipated within an attenuator stage is converted directly into thermal heat load deposited at that specific thermal anchor:
+Microwave power absorbed by an attenuator is modelled as RF thermal dissipation at the corresponding cryogenic stage. The average dissipated power is calculated from the incident microwave power, linear power attenuation coefficient, and control-signal duty cycle:
 $$Q_{\mathrm{RF}} = P_{\mathrm{in}} (1 - \eta) D$$
 where D represents the control signal duty cycle, constrained within the closed interval $0 \le D \le 1$.
 The total thermal load $Q_{\mathrm{total}}$ imposed on each individual cryogenic stage is evaluated as the linear superposition of phono-mediated conduction and active RF dissipation:
@@ -95,7 +96,7 @@ The commplete cryogenic thermal load model is implemented within src/thermal.py,
 Three approximate conductivity models are implemented as piecewise functions of temperature to capture distinct material behaviours across cryogenic thermal regimes:
 * Stainless Steel 304: The model uses separate temperature-dependent expressions below 1K, between 1K and 10K, and above 10K
 * Beryllium Copper (BeCu): The model uses separate expressions below 4K, between 4K and 20K, and above 20K.
-* Niobium-Titanium (NbTi): The model distinguishes temperatures below and above the nominal superconducting critical temperature, $$T_c = 9.2\text{ K}$$
+* Niobium-Titanium (NbTi): The model distinguishes temperatures below and above the nominal critical temperature, $$T_c = 9.2\text{ K}$$
 
 Below this critical temperature, a low-temperature power-law fit is applied. Above $T_c$, a distinct power law approximates the normal-state thermal conductivity region.
 Note: These are simplified, piecewise conductivity fits utilized to explore material-dependent thermal behavior within the simulation framework. They are not presented or validated as experimental material-property datasets.
@@ -107,9 +108,9 @@ where, $h$: Planck's constant
        $f$: microwave frequency
        $k_B$: Boltzmann's constant
        T: absolute stage temperature
-The simulation implementation optionally include the quantum zero-point contribution:
+The simulation optionally incorporates the zero-point contribution ((hf/2)) into the modelled noise power spectral density. 
 $$S_{\mathrm{model}}(f,T) = S_{\mathrm{th}}(f,T) + \frac{hf}{2}$$
-The zero-point contribution is disabled by default and can be enabled during custom simulations and parameter sweeps.
+This contribution is controlled by the include_quantum parameter, which is disabled by default and can be enabled during custom simulations and parameter sweeps.
 
 ### Cascaded Noise Propagation
 Each attenuator is modeled as a thermal element operating at its corresponding stage temperature. The noise power spectral density propagates according to:
@@ -121,13 +122,16 @@ For a specified measurement or control bandwidth B, the integrated output noise 
 $$P_{\mathrm{noise}} = S_{\mathrm{out}} B$$
 
 ### Signal-to-Noise Ratio and Qubit Thermal Metrics
-The output SNR is evaluated at the 10mK mixing chamber using the final transmitted signal power and the integrated noise power:
-$$\mathrm{SNR}_{\mathrm{linear}} = \frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}$$
-$$\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10(\mathrm{SNR}_{\mathrm{linear}})$$
+The output signal-to-noise ratio is evaluated using the final transmitted signal power and integrated noise power:
+[\mathrm{SNR}_{\mathrm{linear}} =\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\]
+
+The corresponding SNR in decibels is calculated as:
+
+[\mathrm{SNR}_{\mathrm{dB}} =10\log_{10}(\mathrm{SNR}_{\mathrm{linear}})\]
 
 To connect thermal noise performance directly with quantum hardware considerations, the model estimates the thermal photon occupation number $n_{\mathrm{th}}$ at the mixing-chamber temperature:
 $$n_{\mathrm{th}} = \frac{1}{\exp(hf/k_B T) - 1}$$
 Using this thermal photon occupancy, the simulation computes the corresponding two-level thermal excited-state population $P_1$ for a qubit coupled to the line:
 $$P_1 = \frac{n_{\mathrm{th}}}{2n_{\mathrm{th}} + 1}$$
 
-These metrics provide critical quantitative indicators of the residual thermal environment and its direct impact on superconducting-qubit decoherence and operational fidelity.
+These metrics provide quantitative estimates of the residual thermal environment at the mixing chamber, including the expected thermal photon occupation and equilibrium excited-state population of a two-level system at the specified transition frequency and temperature. They offer useful indicators for assessing the thermal conditions relevant to superconducting-qubit operation.
