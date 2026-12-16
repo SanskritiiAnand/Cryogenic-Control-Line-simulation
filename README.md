@@ -135,3 +135,28 @@ Using this thermal photon occupancy, the simulation computes the corresponding t
 $$P_1 = \frac{n_{\mathrm{th}}}{2n_{\mathrm{th}} + 1}$$
 
 These metrics provide quantitative estimates of the residual thermal environment at the mixing chamber, including the expected thermal photon occupation and equilibrium excited-state population of a two-level system at the specified transition frequency and temperature. They offer useful indicators for assessing the thermal conditions relevant to superconducting-qubit operation.
+
+## Simulation Outputs and Their Interpretation
+The simulation produces quantitative estimates of the thermal and microwave performance of a cryogenic control line operating across multiple temperature stages. Its outputs are intended to evaluate the trade-off between microwave signal transmission, thermal loading, and the cooling capacity available at different stages of a dilution refrigerator.
+
+### Stage-wise Thermal Load
+For each cryogenic stage, the simulation calculates the conductive heat load and RF dissipation:
+* Conductive Heat Load (Q_cond): Estimates heat transferred through the cabels due to the temperature difference between adjacent stages. When a material is selected, its temperature-dependent thermal conductivity is numerically integrated over the corresponding temperature interval.
+* RF Dissipation (Q_RF): Estimates the average power dissipated at an attenuator using its power loss and the specified duty cycle.
+* Total Thermal Load (Q_Total): Combines the conductive and RF contributions to estimates the total heat load associated with each stage.
+
+The following results were obtained using a custom operating configuration with an input power of 10 dBm, stage attenuations of 8dB, 12dB, 13dB, and 5dB, an 80 MHz bandwidth, and a duty cycle of 0.2. These values are user-specified inputs.
+The resulting total thermal loads for the three material models are summarized below:
+
+|Cryogenic Stage |   SS304      |     BeCu      |     NbTi     |
+|----------------|--------------|---------------|--------------|
+|    4 K         |  30.323 mW   |   42.864 mW   |   12.009 mW  |
+|----------------|--------------|---------------|--------------|
+|   700 mK       |  303.250 µW  |   308.605 µW  |  297.242 µW  |
+|----------------|--------------|---------------|--------------|
+|   100 mK       |  19.190 µW   |   19.358 µW   |   18.999 µW  |
+|----------------|--------------|---------------|--------------|
+|   10 mK        |  689.356 nW  |   692.821 nW  |  685.398 nW  |
+|________________|______________|_______________|______________|
+
+
