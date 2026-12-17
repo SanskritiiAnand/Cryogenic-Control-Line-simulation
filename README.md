@@ -149,7 +149,7 @@ The following results were obtained using a custom operating configuration with 
 The resulting total thermal loads for the three material models are summarized below:
 
 |Cryogenic Stage |   SS304      |     BeCu      |     NbTi     |
-|----------------|--------------|---------------|--------------|
+|                |              |               |              |
 |    4 K         |  30.323 mW   |   42.864 mW   |   12.009 mW  |
 |----------------|--------------|---------------|--------------|
 |   700 mK       |  303.250 µW  |   308.605 µW  |  297.242 µW  |
