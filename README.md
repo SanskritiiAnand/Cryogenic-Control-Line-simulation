@@ -8,9 +8,9 @@ Superconducting quantum processors require carefully engineered microwave contro
 This repository presents an analytical, python-based simulation framework designed for rigorous multi-physics modeling of the thermal, thermodynamic, and microwave behaviour of coaxial control harnesses spanning from room-temperature down to the 10mK mixing chamber.
 
 The simulation integrates three fundamental physical mechanisms:
-* Thermal Transport: Conductive heat transfer ($Q_{\text{cond}}$) calculated using temperature-dependent thermal conductivity models integrated numerically across individual coaxial cable segments spanning successive cryogenic stages.
-* Microwave Power Dissipation: RF power absorbed and converted into heat ($Q_{\text{RF}}$) at discrete attenuation stages, calculated from incident microwave power, attenuation, and control-signal duty cycle.
-* Noise and Signal Integrity: Cascaded thermal noise power spectral density propagation using the Planck-form thermal noise expression, calculation of final transmitted signal power ($P_{\text{sig}}$), and output SNR at the 10mK mixing chamber. The simulation also includes an optional "include_quantum" flag to incorporate the zero-point contribution ((hf/2)) into the modelled noise spectral density.
+* *Thermal Transport*: Conductive heat transfer ($Q_{\text{cond}}$) calculated using temperature-dependent thermal conductivity models integrated numerically across individual coaxial cable segments spanning successive cryogenic stages.
+* *Microwave Power Dissipation*: RF power absorbed and converted into heat ($Q_{\text{RF}}$) at discrete attenuation stages, calculated from incident microwave power, attenuation, and control-signal duty cycle.
+* *Noise and Signal Integrity*: Cascaded thermal noise power spectral density propagation using the Planck-form thermal noise expression, calculation of final transmitted signal power ($P_{\text{sig}}$), and output SNR at the 10mK mixing chamber. The simulation also includes an optional "include_quantum" flag to incorporate the zero-point contribution ((hf/2)) into the modelled noise spectral density.
 
 To evaluate large-scale hardware configurations, the framework performs automated constraint evaluations against established dilution-refrigerator stage cooling budgets (eg.: 1.5W limit at 4K and $15\,\mu\text{W}$ at 10mK) and generates multidimensional parameter-sweep maps. Three commonly used materials in cryogenic coaxial cable construction are considered: Stainless Steel 304 (SS304), Beryllium Copper (BeCu), and superconducting Niobium-Titanium (NbTi). The simulation implements approximate, piecewise temperature-dependent thermal conductivity models for these materials to evaluate and compare consuctive heat loads across cryogenic stages. 
 Ultimately, this codebase bridges classical cryogenic electronics theory with a functional system-level computational tool for evaluating cryogenic control-line configurations, examining the trade-off between microwave attenuation, signal integrity, and thermal loading. Its parameter-sweep functionality supports configurable multi-line harness evaluations, including high-density wiring scenarios, while checking calculated thermal loads against predefined stage cooling budgets. 
@@ -41,12 +41,11 @@ The simulated control line traverses a multi-stage dilution refrigerator archite
 |                         |                       | ($15\,\mu\text{W}$ cooling budget) housing|
 |                         |                       | the quantum device and final output       |
 |                         |                       | SNR evaluation                            |
------------------------------------------------------------------------------------------------
 
 Each stage is parameterized by its absolute temperature, assigned discrete attenuation, and coaxial cable segment dimensions. As input microwave signals propagate downward, power is attenuated sequentially through the cascaded stages. 
 To evaluate system performance, the simulation engine decouples and tracks two concurrent physical pathways:
-* Thermal Path: Calculates phonon-mediated conductive heat transfer ($Q_{\text{cond}}$) and RF microwave power dissipation ($Q_{\text{RF}}$) deposited at each stage anchor.
-* Microwave Path: Propagates signal power ($P_{\text{sig}}$) and cascaded noise power spectral density ($S_{\text{noise}}$) through the attenuator chain.
+* *Thermal Path*: Calculates phonon-mediated conductive heat transfer ($Q_{\text{cond}}$) and RF microwave power dissipation ($Q_{\text{RF}}$) deposited at each stage anchor.
+* *Microwave Path*: Propagates signal power ($P_{\text{sig}}$) and cascaded noise power spectral density ($S_{\text{noise}}$) through the attenuator chain.
 This architectural separation enables simultaneous evaluation of hardware thermal budget constraints and output signal integrity within a unified computational pipeline.
 
 ### Microwave Attenuation
@@ -141,9 +140,9 @@ The simulation produces quantitative estimates of the thermal and microwave perf
 
 ### Stage-wise Thermal Load
 For each cryogenic stage, the simulation calculates the conductive heat load and RF dissipation:
-* Conductive Heat Load (Q_cond): Estimates heat transferred through the cabels due to the temperature difference between adjacent stages. When a material is selected, its temperature-dependent thermal conductivity is numerically integrated over the corresponding temperature interval.
-* RF Dissipation (Q_RF): Estimates the average power dissipated at an attenuator using its power loss and the specified duty cycle.
-* Total Thermal Load (Q_Total): Combines the conductive and RF contributions to estimates the total heat load associated with each stage.
+* *Conductive Heat Load (Q_cond)*: Estimates heat transferred through the cabels due to the temperature difference between adjacent stages. When a material is selected, its temperature-dependent thermal conductivity is numerically integrated over the corresponding temperature interval.
+* *RF Dissipation (Q_RF)*: Estimates the average power dissipated at an attenuator using its power loss and the specified duty cycle.
+* *Total Thermal Load (Q_Total)*: Combines the conductive and RF contributions to estimates the total heat load associated with each stage.
 
 The following results were obtained using a custom operating configuration with an input power of 10 dBm, stage attenuations of 8dB, 12dB, 13dB, and 5dB, an 80 MHz bandwidth, and a duty cycle of 0.2. These values are user-specified inputs.
 The resulting total thermal loads for the three material models are summarized below:
@@ -164,10 +163,10 @@ The RF dissipation values remain identical across the three material models beca
 ### Microwave Signal and Noise Performance
 The simulation tracks the signal as it passes through the successive attenuation stages.
 The output includes:
-* Output signal power(P_signal): The remaining signal power after the cumulative attenuation across all stages.
-* Output noise power(P_noise): The noise power estimated by cascading the thermal noise contributions through the attenuation stages and integrating the resulting noise spectral density over the specified bandwidth.
-* Linear SNR(SNR_linear): The ratio of output signal power to output noise power.
-* SNR in decibels(SNR_dB): the corresponding signal-to-noise ration expressed on a logarithmic scale.
+* *Output signal power(P_signal)*: The remaining signal power after the cumulative attenuation across all stages.
+* *Output noise power(P_noise)*: The noise power estimated by cascading the thermal noise contributions through the attenuation stages and integrating the resulting noise spectral density over the specified bandwidth.
+* *Linear SNR(SNR_linear)*: The ratio of output signal power to output noise power.
+* *SNR in decibels(SNR_dB)*: the corresponding signal-to-noise ration expressed on a logarithmic scale.
 For the custom operating configuration describede above, the output signal power was approximately 1.585 µW. The calculated noise and SNR values for the two noise-model configurations are summarised below:
 
 | Output Metric | Classical Mode | Zero-Point Contribution Enabled |
@@ -186,8 +185,8 @@ The material selection does not change the calculated SNR in these simulations b
 
 ### Thermal Operation at the Mixing Chamber
 At the final temperature stage, the simulation also calculates:
-* Thermal photon occupation(n_thermal_10mK): the estimated mean thermal occupation at the specified operating frequency and final-stage temperature.
-* Excited-state population(P_excited_10mK): An equilibrium two-level population estimate derived from the thermal occupation.
+* *Thermal photon occupation(n_thermal_10mK)*: the estimated mean thermal occupation at the specified operating frequency and final-stage temperature.
+* *Excited-state population(P_excited_10mK)*: An equilibrium two-level population estimate derived from the thermal occupation.
 
 For the 5GHz operating frequency and 10mK mixing-chamber temperature, the simulation reports:
 
@@ -235,9 +234,9 @@ The parameter sweep therefore provides a visual means of examining how input pow
 ## Physical Implications and Applications
 Cryogenic microwave control lines are an important part of superconducting quantum-computing architectures. They must deliver microwave signals to the qubits while limiting the amount of heat introduced into the refrigerator's progressively colder stages.
 The simulation addresses several physical considerations relevant to this design problem:
-* Trade-off between attenuation and signal transmission: Attenuators reduce the propagation of thermal noise from warmer stages towards the mixing chamber. However, attenuation also reduces the available microwave signal power. The resulting signal level must therefore be considered alongside the noise environment at the output.
-* Thermal loading across refrigerator stages: Both conductive heat transfer through the cable and RF power dissipation continue to the thermal burden on the refrigerator. Their combined contribution is particularly important at colder stages, where the available cooling power is considerably smaller.
-* Material-dependent conductive heat transfer: The thermal conductivity of the cable material varies with temperature. Consequently, material selection influences the estimated conductive heat load across the cryogenic temperature gradient. The implemented material models allow the thermal contribution of Stainless Steel 304, Beryllium Copper, and Niobium-Titanium to be compared within the simulation.
+* <ins>Trade-off between attenuation and signal transmission</ins>: Attenuators reduce the propagation of thermal noise from warmer stages towards the mixing chamber. However, attenuation also reduces the available microwave signal power. The resulting signal level must therefore be considered alongside the noise environment at the output.
+* <ins>Thermal loading across refrigerator stages</ins>: Both conductive heat transfer through the cable and RF power dissipation continue to the thermal burden on the refrigerator. Their combined contribution is particularly important at colder stages, where the available cooling power is considerably smaller.
+* <ins>Material-dependent conductive heat transfer</ins>: The thermal conductivity of the cable material varies with temperature. Consequently, material selection influences the estimated conductive heat load across the cryogenic temperature gradient. The implemented material models allow the thermal contribution of Stainless Steel 304, Beryllium Copper, and Niobium-Titanium to be compared within the simulation.
 The parameter-sweep results further demonstrate that the choice of material can influence the region of input-power and attenuation configurations that satisfy the assumed cooling budgets.
 
 ### Scaling to multi-line quantum-control architectures
@@ -274,3 +273,77 @@ Cryogenic_Control_Line_Constraints_Simulation
    ├── sweeps.py
     
    └── thermal.py
+
+## Module Responsibilities
+| File | Responsibility |
+|------|----------------|
+| config.py | Defines physical constants, cryogenic stage temperatures, |   |           | default operating frequency, and cable length.            |
+|-----------|-----------------------------------------------------------|
+| main.py   | Provides the interactive interface, simulation modes,     |   |           | reporting, parameter-sweep execution, and JSON export     |
+|-----------|-----------------------------------------------------------|
+| attenuation.py | Implements attenuation conversion, thermal noise     | 
+|                | spectral density, and noise propagation through      | 
+|                | attenuator stages.                                   |
+|----------------|------------------------------------------------------|
+| gradient.py    | Provides continuous lineqar temperature-gradient and | 
+|                | discrete stage-temperature profile utilities.        |
+|----------------|------------------------------------------------------|
+| thermal.py     | Implements material-dependent conductive heat-load   |
+|                | calculations, RF dissipation, and total stage thermal|
+|                | loading.                                             |
+|----------------|------------------------------------------------------|
+| snr.py         | Calculates output signal power, cascaded noise, SNR, |
+|                | thermal occupation, and estimated excited-state      | 
+|                | population.                                          |
+|----------------|------------------------------------------------------|
+| simulator.py   | coordinates the stage-wise thermal and microwave     |
+|                | calculations for an individual control-line          |
+|                | configuration.                                       |
+|----------------|------------------------------------------------------|
+| sweeps.py      | Evaluates multi-line thermal constraints across input|
+|                | power and attenuation ranges and provides constraint-|
+|                | map visualization.                                   |
+
+## Simulation Workflow
+The main simulation follows this sequence:
+* 1. Operating parameters and cryogenic stage configurations are defined.
+  2. Input microwave power is converted from dBm to watts.
+  3. The signal is propagated through the successive attenuation stages.
+  4. Conductive heat transfer and RF dissipation are calculated for each stage.
+  5. Thermal noise is propagated through the attenuation chain.
+  6. Output signal power, noise power, and SNR are evaluated.
+  7. Thermal occupation and the estimated excited-state population are calculated at the final stage.
+  8. The resulting thermal loads are evaluated against the specified cooling budgets.
+The parameter-sweep module extends this workflow to multiple input-power and attenuation configurations, allowing their thermal feasibility and SNR performance to be compared.
+
+## Limmitations
+The simulation is intended as an engineering-oriented estimation framework rather than a complete electromagnetic or thermodynamic model of a physical cryogenic microwave installation. Its current implementation has the following limitations:
+* *Approximate material-property models*: The temperature-dependent thermal conductivity functions are piecewise approximations. They are not experimentally validated material datasets or complete models of specific commercial coaxial cables.
+* *Simplified cable geometry*: Conductive heat transfer is estimated using an effective cross-sectional area and cable length. The model does not separately resolve the centre conductor, outer conductor, dielectric, connectors, or thermal anchoring structures.
+* *Simplified RF dissipation*: RF heat generation is represented through an average-power model incorporating attenuation and duty cycle. Pulse-level power dynamics and transient thermal effect are not explicitly simulated.
+* *Idealized attenuation stages*: the attenuation model treats each stage as a lumped attenuator at its assigned temperature. Frequency-dependent attenuation and detailed component characteristics are not included.
+* *Simplified noise model*: Noise propagation is calculated using thermal noise contributions associated with the attenuation stages. The simulation does not incorporate a complete microwave measurement-chain model, including amplifier noise, impedance mismatch, reflections, or other non-idealities.
+* *Assumed cooling budgets*: the stage cooling-power limits are specified as fixed values in the implementation. They should be treated as assumed design constraints rather than universal specifications for dilution refrigerators.
+* *Limited quantum-state analysis*: Thermal occupation and excited-state population provide equilibrium estimates. The simulation does not model qubit decoherence, relaxation dynamics, gate errors, or quantum-state fidelity.
+* *No automatic optimizations*: Parameter sweeps evaluate configurations across selected input-power and attenuation ranges. They do not implement an optimization algorithm that automatically identifies a globally optimal control-line design.
+
+The results should therefore be interpreted as comparative estimates under the assumptions and parameters defined by the simulation.
+
+## Future Extensions
+Several improvements could extend the physical detail and practical applicability of the simulation:
+* 1. <ins>Experimental material-property datasets</ins>: Replace the approximate thermal conductivity functions with experimentally measured, temperature-dependent datasets for specific cable materials and grades.
+  2. <ins>Detailed coaxial cable modelling</ins>: Separate the center conductor, outer conductor, dielectric, and supporting structures to obtain a more realistic representation of cinductive heat transfer.
+  3. <ins>Frequency-dependent microwave components</ins>: Incorporate frequency-dependent attenuation, component charactereistics, and non-ideal transmission-line effects.
+  4. <ins>Improved thermal modeling</ins>: Include thermal anchoring, contact resistance, connector contributions, and transient temperature evolution under time-dependent operating conditions.
+  5. <ins>More comprehensive noise analysis</ins>: Extend the noise model to include amplifier noise, reflections, impedance mismatch, and additional sources of noise in a realistic microwave control chain.
+  6. <ins>Automated design optimization</ins>: Introduce constrained optimization methods to identify attenuation distributions and operating parameters that balance signal transmission against thermal loading and cooling-power limits.
+  7. <ins>Integration with qubit-level performance models</ins>: connect the calculated microwave environment to qubit relaxation, excitation, and control-performance models to investigate how control-line design quantum-device operation.
+
+## Conclusion
+This project implements a modular simulation framework for evaluating thermal loading and microwave SNR performance in cryogenic quantum-control lines.
+
+By combining temperature-dependent conductive heat-load estimates, RF dissipation, cascaded thermal-noise calculations, and multi-line cooling-budget evaluation, it provides a basis for examining the engineering trade-offs involved in delivering microwave control signals to superconducting quantum processors.
+
+The material-comparison and parameter-sweep results further demonstrate how cable thermal properties, input microwave power, attenuation distribution, and harness size influence the estimated thermal feasibility of a control-line configuration.
+
+The framework also  establishes a foundation for more detailed cable modelling, experimentally informed material properties, and automated thermal-constrained control-line design.
