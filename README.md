@@ -149,7 +149,7 @@ The following results were obtained using a custom operating configuration with 
 The resulting total thermal loads for the three material models are summarized below:
 
 |Cryogenic Stage |   SS304      |     BeCu      |     NbTi     |
-|                |              |               |              |
+|----------------|--------------|---------------|--------------|
 |    4 K         |  30.323 mW   |   42.864 mW   |   12.009 mW  |
 |----------------|--------------|---------------|--------------|
 |   700 mK       |  303.250 µW  |   308.605 µW  |  297.242 µW  |
@@ -158,4 +158,84 @@ The resulting total thermal loads for the three material models are summarized b
 |----------------|--------------|---------------|--------------|
 |   10 mK        |  689.356 nW  |   692.821 nW  |  685.398 nW  |
 
+The results show that the estimated conductive contribution varies with the selected material model. BeCu produces the highest total thermal load at the 4K stage among the three evaluated materials, while NbTi produces the lowest. The difference between the material models become smaller at the lower-emperature stages for this particular operating configuration.
+The RF dissipation values remain identical across the three material models because the input power, attenuation distribution, and duty cycle are held constant. Consequently, the differences in total heat load arise from the material-dependent conductive contribution.
 
+### Microwave Signal and Noise Performance
+The simulation tracks the signal as it passes through the successive attenuation stages.
+The output includes:
+* Output signal power(P_signal): The remaining signal power after the cumulative attenuation across all stages.
+* Output noise power(P_noise): The noise power estimated by cascading the thermal noise contributions through the attenuation stages and integrating the resulting noise spectral density over the specified bandwidth.
+* Linear SNR(SNR_linear): The ratio of output signal power to output noise power.
+* SNR in decibels(SNR_dB): the corresponding signal-to-noise ration expressed on a logarithmic scale.
+For the custom operating configuration describede above, the output signal power was approximately 1.585 µW. The calculated noise and SNR values for the two noise-model configurations are summarised below:
+
+| Output Metric | Classical Mode | Zero-Point Contribution Enabled |
+|---------------|----------------|---------------------------------|
+| Output signal |   1.585 µW     |           1.585 µW              |
+| power         |                |                                 |
+|---------------|----------------|---------------------------------|
+| Noise Power   |   73.674 aW    |           206.195 aW            |
+|---------------|----------------|---------------------------------|
+| Linear SNR    |   2.151 × 10¹⁰ |           7.686 × 10⁹           |
+|---------------|----------------|---------------------------------|
+| SNR           |   103.33 dB    |           98.86 dB              |
+
+Enabling the zero-point contribution increases the calculated output noise power and correspondingly reduces the estimated SNR by approximately 4.47dB. The output signal power remains unchanged because the attenuation configuration is identical in both cases.
+The material selection does not change the calculated SNR in these simulations because the material-dependent conductivity model affects the conductive thermal-load calculation, whereas the microwave attenuation and cascaded noise calculations use the same operating frequency, stage temperatures, attenuation values, and input parameters.
+
+### Thermal Operation at the Mixing Chamber
+At the final temperature stage, the simulation also calculates:
+* Thermal photon occupation(n_thermal_10mK): the estimated mean thermal occupation at the specified operating frequency and final-stage temperature.
+* Excited-state population(P_excited_10mK): An equilibrium two-level population estimate derived from the thermal occupation.
+
+For the 5GHz operating frequency and 10mK mixing-chamber temperature, the simulation reports:
+
+|               Metric               | Calculated Value |
+|------------------------------------|------------------|
+| Thermal photon occupation          |  3.7894 × 10⁻¹¹  |
+|------------------------------------|------------------|
+| Estimated excited-state population |  3.7894 × 10⁻¹¹  |
+
+These values remain unchanged when the zero-point contribution is enabled because the thermal occupation and excited-state population are calculated from the specified frequency and stage temperature rather than the modified noise spectral density.
+These quantities provide an indication of the thermal excitation associated with the microwave environment at the mixing chamber. They are not a direct calculation of qubit gate fidelity or decoherence.
+
+### Cooling-Budget Compliance
+The simulation evaluates whether the estimated thermal load remains within the assumed cooling-power budget of each refrigerator stage.
+For multi-line configurations, the per-line thermal load is multiplied by the specified number of control lines before comparison with the stage cooling budgets.
+The constraint evaluation reports:
+* whether each stage satisfies its assumed thermal budget.
+* the remaining thermal headroom at each stage.
+* any stages where the estimated loads exceeds the specified budget.
+For the custom SS304 simulation, the terminal report evaluates the thermal constraints using the default harness size of 24 lines. It reports violations at the 100mK and 10mK stages:
+
+| Stage | Aggregate thermal Load | Cooling Budget |
+|-------|------------------------|----------------|
+| 100mK |        460.551 µW      |      100 µW    |
+|-------|------------------------|----------------|
+| 10mK  |        16.545 µW       |      15 µW     |
+
+The aggregate load at each stage exceeds its corresponding assumed cooling budget. This demonstrates why evaluating an individual control line alone is insufficient- the combined thermal contribution of multiple lines can exceed the available cooling capacity even when the per-line heat load is comparatively small. 
+The constraint evaluation therefore provides a system-level assessment of thermal feasibility under the specified harness configuration.
+
+### Parameter Sweep and Thermal Constraint Mapping
+The parameter-sweep module evaluates  the system over a range of input microwave powers and total attenuation values.
+The total attenuation is distributed across the four cryogenic stages using a 40:20:20:20 allocation in sweep mode. For each configuration, the simulation evaluates the thermal constraints and output SNR. The resulting thermal constraint maps classify each evaluated configuration as either a safe operating region or a thermal-budget violation.
+
+The accompanying comparison evaluates three material models- Stainless Steel 304, Beryllium Copper, and Niobium-Titanium, using a 70-line harness.
+
+The maps show distinct material-dependent operating regions:
+* Stainless Steel 304 (SS304): All evaluated configurations fall within the thermal-budget violation region over the displayed sweep.
+* Beryllium Copper (BeCu): The evaluated configurations likewise show thermal-budget violations throughout the displayed sweep.
+* Niobium-Titanium (NbTi): A safe operating region appears across part of the evaluated parameter space. Lower input powers and higher total attenuation generally correspond  to configurations that satisfy the modeled thermal constraints.
+
+The difference between the three maps reflects the influence of the selected material's thermal conductivity model on the conductive heat load, together with RF dissipation associated with each attenuation configuration. The results indicate that material selection can substantially affect the thermal feasibility of a multi-line control harness.
+The parameter sweep therefore provides a visual means of examining how input power, attenuation distribution, and cable material influence the thermal operating limits of a cryogenic control-line system.
+
+## Physical Implications and Applications
+Cryogenic microwave control lines are an important part of superconducting quantum-computing architectures. They must deliver microwave signals to the qubits while limiting the amount of heat introduced into the refrigerator's progressively colder stages.
+The simulation addresses several physical considerations relevant to this design problem:
+* Trade-off between attenuation and signal transmission: Attenuators reduce the propagation of thermal noise from warmer stages towards the mixing chamber. However, attenuation also reduces the available microwave signal power. The resulting signal level must therefore be considered alongside the noise environment at the output.
+* Thermal loading across refrigerator stages: Both conductive heat transfer through the cable and RF power dissipation continue to the thermal burden on the refrigerator. Their combined contribution is particularly important at colder stages, where the available cooling power is considerably smaller.
+* Material-dependent conductive heat transfer: The thermal conductivity of the cable material varies with temperature. Consequently, material selection influences the estimated conductive heat load across the cryogenic temperature gradient. The implemented material models allow the thermal contribution of Stainless Steel 304, Beryllium Copper, and Niobium-Titanium to be compared within the simulation.
+  The parameter-sweep results further demonstrate that the choice of material can influence the region of input-power and attenuation configurations that satisfy the assumed cooling budgets.
