@@ -238,4 +238,31 @@ The simulation addresses several physical considerations relevant to this design
 * Trade-off between attenuation and signal transmission: Attenuators reduce the propagation of thermal noise from warmer stages towards the mixing chamber. However, attenuation also reduces the available microwave signal power. The resulting signal level must therefore be considered alongside the noise environment at the output.
 * Thermal loading across refrigerator stages: Both conductive heat transfer through the cable and RF power dissipation continue to the thermal burden on the refrigerator. Their combined contribution is particularly important at colder stages, where the available cooling power is considerably smaller.
 * Material-dependent conductive heat transfer: The thermal conductivity of the cable material varies with temperature. Consequently, material selection influences the estimated conductive heat load across the cryogenic temperature gradient. The implemented material models allow the thermal contribution of Stainless Steel 304, Beryllium Copper, and Niobium-Titanium to be compared within the simulation.
-  The parameter-sweep results further demonstrate that the choice of material can influence the region of input-power and attenuation configurations that satisfy the assumed cooling budgets.
+The parameter-sweep results further demonstrate that the choice of material can influence the region of input-power and attenuation configurations that satisfy the assumed cooling budgets.
+
+### Scaling to multi-line quantum-control architectures
+A practical quantum processor requires multiple control lines. Even when the thermal load associated with an individual line is relatively small, the aggregate load can become significant as the number of lines increases. The multi-line constraint evaluation provides  a basic way to examine this scaling effect.
+Overall, the project provides a computational framework for examining the relationship between microwave attenuation, thermal dissipation, material selection, and cooling-power constraints in cryogenic quantum-control infrastructure.
+
+## Tools and Technologies
+* Python: core implementation and simulation workflow
+* NumPy: numerical calculations, array operations, and temperature-dependent integration.
+* Matplotlib: visualization of simulation and parameter-sweep results
+* Seaborn: heatmap visualization
+* JSON: export of simulation results
+
+## Project Architecture and Repository Structure
+The project is organized into separate modules for microwave attenuation, thermal modeling, noise calculations, simulation orchestration, and parameter sweeps. This modular structure separates the underlying physical calculations from the main simulation workflow and  user interaction.
+
+Cryogenic_Control_Line_Constraints_Simulation/
+│
+├── config.py
+├── main.py
+│
+└── src/
+    ├── attenuation.py
+    ├── gradient.py
+    ├── simulator.py
+    ├── snr.py
+    ├── sweeps.py
+    └── thermal.py
