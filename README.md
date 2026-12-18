@@ -20,7 +20,7 @@ Ultimately, this codebase bridges classical cryogenic electronics theory with a 
 The simulated control line traverses a multi-stage dilution refrigerator architecture, descending across distinct thermal anchors from room-temperature electronics down to the quantum processor:
 
 |    Cryogenic Stage      |    Temperature (T)    |   Physical Role & Engineering Function    |
-|                         |                       |                                           |
+|-------------------------|-----------------------|-------------------------------------------|
 | Room-Temperature Input  |    300 K              | Microwave signal source (AWG/generators)  | 
 |                         |                       | and initial thermal noise baseline.       |
 |-------------------------|-----------------------|-------------------------------------------|
