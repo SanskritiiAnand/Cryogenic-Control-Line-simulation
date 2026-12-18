@@ -253,7 +253,7 @@ Overall, the project provides a computational framework for examining the relati
 
 ## Project Architecture and Repository Structure
 The project is organized into separate modules for microwave attenuation, thermal modeling, noise calculations, simulation orchestration, and parameter sweeps. This modular structure separates the underlying physical calculations from the main simulation workflow and  user interaction.
-
+_________________________________________________________________________
 Cryogenic_Control_Line_Constraints_Simulation/
 │
 ├── config.py
