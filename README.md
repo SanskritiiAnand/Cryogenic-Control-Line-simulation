@@ -228,6 +228,12 @@ The maps show distinct material-dependent operating regions:
 * Beryllium Copper (BeCu): The evaluated configurations likewise show thermal-budget violations throughout the displayed sweep.
 * Niobium-Titanium (NbTi): A safe operating region appears across part of the evaluated parameter space. Lower input powers and higher total attenuation generally correspond  to configurations that satisfy the modeled thermal constraints.
 
+<p align="center">
+      <img src= "results/constraint_map_becu_70lines.png" width= "31%" />
+      <img src= "results/constraint_map_nbti_70lines.png" width= "31%" />
+      <img src= "results/constraint_map_ss304_70lines.png" width="31%"/>
+</p>
+
 The difference between the three maps reflects the influence of the selected material's thermal conductivity model on the conductive heat load, together with RF dissipation associated with each attenuation configuration. The results indicate that material selection can substantially affect the thermal feasibility of a multi-line control harness.
 The parameter sweep therefore provides a visual means of examining how input power, attenuation distribution, and cable material influence the thermal operating limits of a cryogenic control-line system.
 
